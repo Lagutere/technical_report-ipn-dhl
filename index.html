@@ -11,41 +11,47 @@
   button:hover{background:#115e59}
   button.sec{background:#fff;color:#0f766e;border:1px solid #0f766e}
   #msg{max-width:880px;margin:0 auto 10px;font-size:13px;color:#0f766e;min-height:18px;text-align:right}
-  #report{max-width:880px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .report{max-width:880px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08)}
   .head{background:linear-gradient(90deg,#0f3d5e,#0f766e);color:#fff;padding:20px 24px}
   .head h1{margin:0;font-size:20px}
   .head p{margin:4px 0 0;opacity:.9;font-size:13px}
   .sec-title{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#0f766e;font-weight:700;margin:22px 24px 8px}
   .info{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;padding:0 24px;font-size:13px}
   .info label{display:block;color:#64748b;font-size:12px;margin-bottom:2px}
-  input,select,textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:7px 8px;font:inherit;font-size:13px;background:#fff}
+  /* .f = une case remplie, telle qu'elle est dessinée dans le PDF */
+  input,select,textarea,.f{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:7px 8px;font:inherit;font-size:13px;background:#fff}
   input:focus,select:focus,textarea:focus{outline:2px solid #5eead4;border-color:#0f766e}
   textarea{resize:none;overflow:hidden;min-height:34px;line-height:1.35;padding:6px 8px}
   .grid{display:flex;gap:12px;padding:0 24px;flex-wrap:wrap}
   .kpi{flex:1;min-width:150px;background:#f0fdfa;border-left:4px solid #0f766e;border-radius:8px;padding:12px}
   .kpi .l{font-size:12px;color:#475569;margin-bottom:4px}
-  .kpi input{font-size:20px;font-weight:700;color:#0f3d5e;padding:4px 6px}
+  .kpi input,.kpi .f{font-size:20px;font-weight:700;color:#0f3d5e;padding:4px 6px}
   .kpi .v{font-size:22px;font-weight:700;color:#0f3d5e}
   .small{font-size:12px;color:#475569;margin-top:6px;display:flex;align-items:center;gap:6px}
   table.t{width:calc(100% - 48px);margin:0 24px;border-collapse:collapse;font-size:13px}
   table.t th{background:#0f3d5e;color:#fff;text-align:left;padding:8px;font-weight:600}
+  table.t tr:first-child{background:#0f3d5e}
   table.t td{border-bottom:1px solid #e2e8f0;padding:6px;vertical-align:top}
   table.t tr:nth-child(even) td{background:#f8fafc}
-  table.t input,table.t select,table.t textarea{padding:5px 6px}
+  table.t input,table.t select,table.t textarea,table.t .f{padding:5px 6px}
   .box{margin:0 24px;border:1px solid #cbd5e1;border-radius:8px;padding:10px}
   .foot{padding:16px 24px;font-size:12px;color:#64748b;margin-top:20px;border-top:1px solid #e2e8f0}
-  .foot input{width:260px;display:inline-block}
+  .foot input,.foot .f{width:260px;display:inline-block;vertical-align:middle}
+  .f{color:#000;line-height:1.35;min-height:32px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .kpi .f{min-height:34px}
+  .small .f{min-height:0}
+  .pdfpage{position:absolute;left:-10000px;top:0;width:880px;padding:24px;background:#eef2f7}
 </style>
 </head>
 <body>
 
 <div class="toolbar">
   <button class="sec" onclick="location.reload()">Remettre à zéro</button>
-  <button onclick="exportPdfs()">Générer les PDF FR + EN (pour le mail)</button>
+  <button onclick="exportPdfs()">Générer le PDF FR + EN (pour le mail)</button>
 </div>
 <div id="msg"></div>
 
-<div id="report">
+<div id="report" class="report">
   <div class="head">
     <h1>Reporting quotidien - Prépa commande DHL</h1>
     <p>Client : IPN</p>
@@ -102,29 +108,44 @@
   <div class="foot">Rédigé par : <input id="redacteur" type="text" placeholder="Nom Prénom"> &nbsp;|&nbsp; Ligne prépa commande DHL - Client IPN</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-  var T = {
-    fr: {
-      title: "Reporting quotidien - Prépa commande DHL", client: "Client : IPN",
-      date: "Date", tech: "Technicien", debut: "Début de prod", fin: "Fin de prod", pause: "Temps de pause",
-      colis: "Colis préparés", objectif: "Objectif", atteinte: "Taux d'atteinte",
-      trs: "TRS (cadence max 1600 colis/h)", panne: "Temps de panne total", tauxPanne: "Taux de panne", objPanne: "Objectif panne",
-      top3: "Top 3 des problèmes", machine: "Machine", probleme: "Problème", duree: "Durée", com: "Commentaire",
-      actions: "Actions à prendre", action: "Action", resp: "Responsable", ech: "Échéance", statut: "Statut",
-      general: "Commentaire général de la journée", redige: "Rédigé par", min: "min",
-      status: {"À faire": "À faire", "En cours": "En cours", "Fait": "Fait"}
-    },
-    en: {
-      title: "Daily report - DHL order preparation", client: "Client: IPN",
-      date: "Date", tech: "Technician", debut: "Production start", fin: "Production end", pause: "Break time",
-      colis: "Parcels prepared", objectif: "Target", atteinte: "Achievement rate",
-      trs: "OEE (max rate 1600 parcels/h)", panne: "Total downtime (breakdowns)", tauxPanne: "Breakdown rate", objPanne: "Breakdown target",
-      top3: "Top 3 issues", machine: "Machine", probleme: "Issue", duree: "Duration", com: "Comment",
-      actions: "Actions", action: "Action", resp: "Owner", ech: "Due date", statut: "Status",
-      general: "General comment of the day", redige: "Written by", min: "min",
-      status: {"À faire": "To do", "En cours": "In progress", "Fait": "Done"}
-    }
+  // Version anglaise : à gauche le texte exact de la page, à droite sa traduction.
+  // Si tu changes un libellé dans la page, change-le aussi ici, à gauche.
+  var DICO = {
+    "Reporting quotidien - Prépa commande DHL": "Daily report - DHL order preparation",
+    "Client : IPN": "Client: IPN",
+    "Informations": "Information",
+    "Date": "Date",
+    "Technicien": "Technician",
+    "Heure début de prod": "Production start time",
+    "Heure fin de prod": "Production end time",
+    "Temps de pause (min)": "Break time (min)",
+    "Indicateurs du jour": "Daily indicators",
+    "Colis préparés": "Parcels prepared",
+    "Objectif": "Target",
+    "Objectif :": "Target:",
+    "Taux d'atteinte": "Achievement rate",
+    "TRS (cadence max 1600 colis/h)": "OEE (max rate 1600 parcels/h)",
+    "Temps de panne total (min)": "Total breakdown time (min)",
+    "Taux de panne": "Breakdown rate",
+    "Top 3 des problèmes": "Top 3 issues",
+    "Machine": "Machine",
+    "Problème": "Issue",
+    "Durée (min)": "Duration (min)",
+    "Commentaire": "Comment",
+    "Actions à prendre": "Actions to take",
+    "Action": "Action",
+    "Responsable": "Owner",
+    "Échéance": "Due date",
+    "Statut": "Status",
+    "À faire": "To do",
+    "En cours": "In progress",
+    "Fait": "Done",
+    "Commentaire général de la journée": "General comment of the day",
+    "Rédigé par :": "Written by:",
+    "| Ligne prépa commande DHL - Client IPN": "| DHL order preparation line - Client IPN"
   };
 
   (function(){
@@ -136,9 +157,7 @@
   function num(id){ return parseFloat(document.getElementById(id).value) || 0; }
   function val(id){ var e = document.getElementById(id); return e ? e.value : ''; }
   function fr(iso){ if(!iso) return ''; var p = iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   var EN = {}; // textes saisis, traduits en anglais
-  function txt(id, lang){ return esc(lang === 'en' && EN[id] ? EN[id] : val(id)).replace(/\n/g,'<br>'); }
 
   function grow(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
 
@@ -173,37 +192,34 @@
   document.querySelectorAll('textarea').forEach(grow);
   recalc();
 
-  var TD = 'style="border-bottom:1px solid #e2e8f0;padding:6px;vertical-align:top;font-size:12px"';
-  var TH = 'style="background:#0f3d5e;color:#ffffff;text-align:left;padding:7px;font-size:12px"';
-
-  function buildHtml(lang){
-    var L = T[lang];
-    var probs = '', acts = '';
-    for (var i = 1; i <= 3; i++){
-      probs += '<tr style="page-break-inside:avoid"><td '+TD+'>'+i+'</td><td '+TD+'>'+txt('m'+i)+'</td><td '+TD+'>'+txt('p'+i+'_pb', lang)+'</td><td '+TD+'>'+esc(val('p'+i+'_dur'))+' '+L.min+'</td><td '+TD+'>'+txt('p'+i+'_com', lang)+'</td></tr>';
-      var st = val('a'+i+'_st');
-      acts += '<tr style="page-break-inside:avoid"><td '+TD+'>'+txt('a'+i+'_act', lang)+'</td><td '+TD+'>'+txt('a'+i+'_resp')+'</td><td '+TD+'>'+txt('a'+i+'_ech')+'</td><td '+TD+'>'+esc(L.status[st] || st)+'</td></tr>';
+  // Copie de la page à l'identique, avec les cases remplies, en français ou en anglais
+  function buildPage(lang){
+    var src = document.getElementById('report');
+    var copy = src.cloneNode(true);
+    var from = src.querySelectorAll('input,select,textarea');
+    var to = copy.querySelectorAll('input,select,textarea');
+    if (lang === 'en') {
+      var walk = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT), n;
+      while ((n = walk.nextNode())) {
+        var t = n.nodeValue.replace(/\s+/g, ' ').trim();
+        if (DICO[t]) n.nodeValue = n.nodeValue.replace(/^(\s*)[\s\S]*?(\s*)$/, function(m, x, y){ return x + DICO[t] + y; });
+      }
     }
-    var tp = document.getElementById('taux_panne');
-    var tpCol = tp.style.color || '#1f2937';
-    return '<div style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;width:100%">'
-      + '<div style="background:#0f3d5e;color:#ffffff;padding:16px 20px;border-radius:10px 10px 0 0">'
-      +   '<div style="font-size:18px;font-weight:bold">'+L.title+'</div>'
-      +   '<div style="font-size:13px;margin-top:4px">'+L.client+' &nbsp;|&nbsp; '+L.date+' : '+esc(fr(val('date')))+'</div>'
-      + '</div>'
-      + '<p style="font-size:13px;margin:12px 0"><b>'+L.tech+' :</b> '+txt('technicien')+'</p>'
-      + '<p style="font-size:13px;margin:12px 0"><b>'+L.debut+' :</b> '+esc(val('debut'))+' &nbsp;|&nbsp; <b>'+L.fin+' :</b> '+esc(val('fin'))+' &nbsp;|&nbsp; <b>'+L.pause+' :</b> '+esc(val('pause'))+' '+L.min+'</p>'
-      + '<p style="font-size:13px;margin:12px 0"><b>'+L.colis+' :</b> '+esc(val('colis'))+' &nbsp;|&nbsp; <b>'+L.objectif+' :</b> '+esc(val('objectif'))+' &nbsp;|&nbsp; <b>'+L.atteinte+' :</b> '+esc(document.getElementById('taux').innerText)+'</p>'
-      + '<p style="font-size:13px;margin:12px 0"><b>'+L.trs+' :</b> '+esc(document.getElementById('trs').innerText)+' &nbsp;|&nbsp; <b>'+L.panne+' :</b> '+esc(val('panne'))+' '+L.min+'</p>'
-      + '<p style="font-size:13px;margin:12px 0"><b>'+L.tauxPanne+' :</b> <span style="color:'+tpCol+';font-weight:bold">'+esc(tp.innerText)+'</span> &nbsp;|&nbsp; <b>'+L.objPanne+' :</b> '+esc(val('obj_panne'))+' %</p>'
-      + '<p style="font-size:14px;font-weight:bold;color:#0f766e;margin:16px 0 6px">'+L.top3+'</p>'
-      + '<table style="border-collapse:collapse;width:100%"><tr><th '+TH+'>#</th><th '+TH+'>'+L.machine+'</th><th '+TH+'>'+L.probleme+'</th><th '+TH+'>'+L.duree+'</th><th '+TH+'>'+L.com+'</th></tr>'+probs+'</table>'
-      + '<p style="font-size:14px;font-weight:bold;color:#0f766e;margin:16px 0 6px">'+L.actions+'</p>'
-      + '<table style="border-collapse:collapse;width:100%"><tr><th '+TH+'>'+L.action+'</th><th '+TH+'>'+L.resp+'</th><th '+TH+'>'+L.ech+'</th><th '+TH+'>'+L.statut+'</th></tr>'+acts+'</table>'
-      + '<p style="font-size:14px;font-weight:bold;color:#0f766e;margin:16px 0 6px">'+L.general+'</p>'
-      + '<div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;font-size:12px;min-height:40px">'+txt('general', lang)+'</div>'
-      + '<p style="font-size:12px;color:#64748b;margin-top:16px">'+L.redige+' : '+txt('redacteur')+'</p>'
-      + '</div>';
+    from.forEach(function(e, i){
+      var v = e.type === 'date' ? fr(e.value) : e.value;
+      if (lang === 'en') v = e.tagName === 'SELECT' ? (DICO[v] || v) : (EN[e.id] || v);
+      var f = document.createElement('div');
+      f.className = 'f';
+      f.style.cssText = e.id === 'obj_panne' ? e.style.cssText : '';
+      f.textContent = v;
+      to[i].replaceWith(f);
+    });
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    var page = document.createElement('div');
+    page.className = 'pdfpage';
+    page.appendChild(copy);
+    return page;
   }
 
   // Traduction faite par le navigateur, sur le PC : aucun texte n'est envoyé à un site externe
@@ -220,31 +236,40 @@
     } catch (e) { EN = {}; return false; }
   }
 
-  function makePdf(lang){
-    return html2pdf().set({
-      margin: 10,
-      filename: 'Reporting_IPN_DHL_' + (val('date') || 'jour') + '_' + lang.toUpperCase() + '.pdf',
-      image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, scrollX: 0, scrollY: 0 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'] }
-    }).from(buildHtml(lang), 'string').save();
+  // Ajoute une page au PDF (et crée le PDF à la première page)
+  async function addPage(pdf, lang){
+    var page = buildPage(lang), canvas;
+    document.body.appendChild(page);
+    try {
+      canvas = await html2canvas(page, { scale: 2, logging: false, backgroundColor: '#eef2f7', scrollX: 0, scrollY: 0, windowWidth: 1300 });
+    } finally { page.remove(); }
+    // Tout tient sur une page A4 ; si les textes sont très longs, la page s'allonge au lieu d'être coupée
+    var w = 210, h = canvas.height * w / canvas.width;
+    if (h > 297 && h < 350) { w = w * 297 / h; h = 297; }
+    var H = Math.max(297, h);
+    if (pdf) pdf.addPage([210, H], 'portrait');
+    else pdf = new jspdf.jsPDF({ unit: 'mm', format: [210, H], orientation: 'portrait' });
+    pdf.setFillColor(238, 242, 247);
+    pdf.rect(0, 0, 210, H, 'F');
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (210 - w) / 2, 0, w, h);
+    return pdf;
   }
 
   async function exportPdfs(){
     var msg = document.getElementById('msg');
-    if (typeof html2pdf === 'undefined') {
+    if (typeof html2canvas === 'undefined' || typeof jspdf === 'undefined') {
       msg.innerText = 'Bibliothèque PDF non chargée. Vérifie la connexion Internet et recharge la page.';
       return;
     }
-    msg.innerText = 'Traduction et génération des PDF en cours...';
+    msg.innerText = 'Traduction et génération du PDF en cours...';
     try {
       var ok = await translateTexts();
-      await makePdf('fr');
-      await makePdf('en');
+      var pdf = await addPage(null, 'fr');
+      await addPage(pdf, 'en');
+      pdf.save('Reporting_IPN_DHL_' + (val('date') || 'jour') + '.pdf');
       msg.innerText = ok
-        ? 'Les 2 PDF (FR et EN) sont téléchargés. Relis la version anglaise, puis joins-les à ton mail.'
-        : 'Les 2 PDF sont téléchargés, mais ce navigateur ne sait pas traduire : dans le PDF anglais, les textes saisis sont restés en français.';
+        ? 'Le PDF est téléchargé (page 1 en français, page 2 en anglais). Relis la page anglaise, puis joins-le à ton mail.'
+        : 'Le PDF est téléchargé, mais ce navigateur ne sait pas traduire : sur la page anglaise, les textes saisis sont restés en français.';
     } catch (e) {
       msg.innerText = 'Erreur pendant la génération du PDF : ' + (e && e.message ? e.message : e);
     }
