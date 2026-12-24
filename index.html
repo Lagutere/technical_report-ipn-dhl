@@ -57,4 +57,198 @@
     <div><label for="technicien">Technicien</label><input id="technicien" type="text" placeholder="Nom Prénom"></div>
     <div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 24px">
       <div><label for="debut">Heure début de prod</label><input id="debut" type="time"></div>
-      <div><label for="fin">Heure fin de
+      <div><label for="fin">Heure fin de prod</label><input id="fin" type="time"></div>
+      <div><label for="pause">Temps de pause (min)</label><input id="pause" type="number" min="0" value="0"></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Indicateurs du jour</div>
+  <div class="grid">
+    <div class="kpi"><div class="l">Colis préparés</div><input id="colis" type="number" min="0" value="0"></div>
+    <div class="kpi"><div class="l">Objectif</div><input id="objectif" type="number" min="0" value="0"></div>
+    <div class="kpi"><div class="l">Taux d'atteinte</div><div class="v" id="taux">—</div></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div class="kpi"><div class="l">TRS (cadence max 1600 colis/h)</div><div class="v" id="trs">—</div></div>
+    <div class="kpi"><div class="l">Temps de panne total (min)</div><input id="panne" type="number" min="0" value="0"></div>
+    <div class="kpi">
+      <div class="l">Taux de panne</div>
+      <div class="v" id="taux_panne">—</div>
+      <div class="small">Objectif :
+        <input id="obj_panne" type="number" min="0" step="0.1" value="5" style="width:70px;font-size:12px;padding:2px 4px"> %
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">Top 3 des problèmes</div>
+  <table class="t">
+    <tr><th style="width:4%">#</th><th style="width:12%">Machine</th><th style="width:26%">Problème</th><th style="width:11%">Durée (min)</th><th>Commentaire</th></tr>
+    <tr><td>1</td><td><input id="m1" type="text" placeholder="ex. M3"></td><td><textarea id="p1_pb" rows="1"></textarea></td><td><input id="p1_dur" class="dur" type="number" min="0" value="0"></td><td><textarea id="p1_com" rows="1"></textarea></td></tr>
+    <tr><td>2</td><td><input id="m2" type="text" placeholder="ex. M3"></td><td><textarea id="p2_pb" rows="1"></textarea></td><td><input id="p2_dur" class="dur" type="number" min="0" value="0"></td><td><textarea id="p2_com" rows="1"></textarea></td></tr>
+    <tr><td>3</td><td><input id="m3" type="text" placeholder="ex. M3"></td><td><textarea id="p3_pb" rows="1"></textarea></td><td><input id="p3_dur" class="dur" type="number" min="0" value="0"></td><td><textarea id="p3_com" rows="1"></textarea></td></tr>
+  </table>
+
+  <div class="sec-title">Actions à prendre</div>
+  <table class="t">
+    <tr><th style="width:44%">Action</th><th style="width:20%">Responsable</th><th style="width:14%">Échéance</th><th>Statut</th></tr>
+    <tr><td><textarea id="a1_act" rows="1"></textarea></td><td><input id="a1_resp" type="text"></td><td><input id="a1_ech" type="text" placeholder="JJ/MM"></td><td><select id="a1_st"><option>À faire</option><option>En cours</option><option>Fait</option></select></td></tr>
+    <tr><td><textarea id="a2_act" rows="1"></textarea></td><td><input id="a2_resp" type="text"></td><td><input id="a2_ech" type="text" placeholder="JJ/MM"></td><td><select id="a2_st"><option>À faire</option><option>En cours</option><option>Fait</option></select></td></tr>
+    <tr><td><textarea id="a3_act" rows="1"></textarea></td><td><input id="a3_resp" type="text"></td><td><input id="a3_ech" type="text" placeholder="JJ/MM"></td><td><select id="a3_st"><option>À faire</option><option>En cours</option><option>Fait</option></select></td></tr>
+  </table>
+
+  <div class="sec-title">Commentaire général de la journée</div>
+  <div class="box"><textarea id="general" rows="2" placeholder="Résumé de la journée..."></textarea></div>
+
+  <div class="foot">Rédigé par : <input id="redacteur" type="text" placeholder="Nom Prénom"> &nbsp;|&nbsp; Ligne prépa commande DHL - Client IPN</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+  var T = {
+    fr: {
+      title: "Reporting quotidien - Prépa commande DHL", client: "Client : IPN",
+      date: "Date", tech: "Technicien", debut: "Début de prod", fin: "Fin de prod", pause: "Temps de pause",
+      colis: "Colis préparés", objectif: "Objectif", atteinte: "Taux d'atteinte",
+      trs: "TRS (cadence max 1600 colis/h)", panne: "Temps de panne total", tauxPanne: "Taux de panne", objPanne: "Objectif panne",
+      top3: "Top 3 des problèmes", machine: "Machine", probleme: "Problème", duree: "Durée", com: "Commentaire",
+      actions: "Actions à prendre", action: "Action", resp: "Responsable", ech: "Échéance", statut: "Statut",
+      general: "Commentaire général de la journée", redige: "Rédigé par", min: "min",
+      status: {"À faire": "À faire", "En cours": "En cours", "Fait": "Fait"}
+    },
+    en: {
+      title: "Daily report - DHL order preparation", client: "Client: IPN",
+      date: "Date", tech: "Technician", debut: "Production start", fin: "Production end", pause: "Break time",
+      colis: "Parcels prepared", objectif: "Target", atteinte: "Achievement rate",
+      trs: "OEE (max rate 1600 parcels/h)", panne: "Total downtime (breakdowns)", tauxPanne: "Breakdown rate", objPanne: "Breakdown target",
+      top3: "Top 3 issues", machine: "Machine", probleme: "Issue", duree: "Duration", com: "Comment",
+      actions: "Actions", action: "Action", resp: "Owner", ech: "Due date", statut: "Status",
+      general: "General comment of the day", redige: "Written by", min: "min",
+      status: {"À faire": "To do", "En cours": "In progress", "Fait": "Done"}
+    }
+  };
+
+  (function(){
+    var d = new Date();
+    var iso = d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    document.getElementById('date').value = iso;
+  })();
+
+  function num(id){ return parseFloat(document.getElementById(id).value) || 0; }
+  function val(id){ var e = document.getElementById(id); return e ? e.value : ''; }
+  function fr(iso){ if(!iso) return ''; var p = iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var EN = {}; // textes saisis, traduits en anglais
+  function txt(id, lang){ return esc(lang === 'en' && EN[id] ? EN[id] : val(id)).replace(/\n/g,'<br>'); }
+
+  function grow(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+
+  function recalc(){
+    var c = num('colis'), o = num('objectif');
+    document.getElementById('taux').innerText = o ? Math.round(c / o * 100) + ' %' : '—';
+    var req = 0;
+    var d1 = document.getElementById('debut').value, d2 = document.getElementById('fin').value;
+    if (d1 && d2) {
+      var a = d1.split(':'), b = d2.split(':');
+      req = (parseInt(b[0]) * 60 + parseInt(b[1])) - (parseInt(a[0]) * 60 + parseInt(a[1]));
+      if (req < 0) req += 1440; // poste de nuit : fin après minuit
+      req -= num('pause');
+    }
+    document.getElementById('trs').innerText = req > 0 ? Math.round(c / (1600 * req / 60) * 1000) / 10 + ' %' : '—';
+    var tp = document.getElementById('taux_panne');
+    if (req > 0) {
+      var pct = num('panne') / req * 100;
+      tp.innerText = Math.round(pct * 10) / 10 + ' %';
+      tp.style.color = pct <= num('obj_panne') ? '#15803d' : '#dc2626';
+    } else {
+      tp.innerText = '—';
+      tp.style.color = '';
+    }
+  }
+
+  document.addEventListener('input', function(e){
+    if (e.target.tagName === 'TEXTAREA') grow(e.target);
+    recalc();
+  });
+  document.addEventListener('change', recalc);
+  document.querySelectorAll('textarea').forEach(grow);
+  recalc();
+
+  var TD = 'style="border-bottom:1px solid #e2e8f0;padding:6px;vertical-align:top;font-size:12px"';
+  var TH = 'style="background:#0f3d5e;color:#ffffff;text-align:left;padding:7px;font-size:12px"';
+
+  function buildHtml(lang){
+    var L = T[lang];
+    var probs = '', acts = '';
+    for (var i = 1; i <= 3; i++){
+      probs += '<tr style="page-break-inside:avoid"><td '+TD+'>'+i+'</td><td '+TD+'>'+txt('m'+i)+'</td><td '+TD+'>'+txt('p'+i+'_pb', lang)+'</td><td '+TD+'>'+esc(val('p'+i+'_dur'))+' '+L.min+'</td><td '+TD+'>'+txt('p'+i+'_com', lang)+'</td></tr>';
+      var st = val('a'+i+'_st');
+      acts += '<tr style="page-break-inside:avoid"><td '+TD+'>'+txt('a'+i+'_act', lang)+'</td><td '+TD+'>'+txt('a'+i+'_resp')+'</td><td '+TD+'>'+txt('a'+i+'_ech')+'</td><td '+TD+'>'+esc(L.status[st] || st)+'</td></tr>';
+    }
+    var tp = document.getElementById('taux_panne');
+    var tpCol = tp.style.color || '#1f2937';
+    return '<div style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;width:100%">'
+      + '<div style="background:#0f3d5e;color:#ffffff;padding:16px 20px;border-radius:10px 10px 0 0">'
+      +   '<div style="font-size:18px;font-weight:bold">'+L.title+'</div>'
+      +   '<div style="font-size:13px;margin-top:4px">'+L.client+' &nbsp;|&nbsp; '+L.date+' : '+esc(fr(val('date')))+'</div>'
+      + '</div>'
+      + '<p style="font-size:13px;margin:12px 0"><b>'+L.tech+' :</b> '+txt('technicien')+'</p>'
+      + '<p style="font-size:13px;margin:12px 0"><b>'+L.debut+' :</b> '+esc(val('debut'))+' &nbsp;|&nbsp; <b>'+L.fin+' :</b> '+esc(val('fin'))+' &nbsp;|&nbsp; <b>'+L.pause+' :</b> '+esc(val('pause'))+' '+L.min+'</p>'
+      + '<p style="font-size:13px;margin:12px 0"><b>'+L.colis+' :</b> '+esc(val('colis'))+' &nbsp;|&nbsp; <b>'+L.objectif+' :</b> '+esc(val('objectif'))+' &nbsp;|&nbsp; <b>'+L.atteinte+' :</b> '+esc(document.getElementById('taux').innerText)+'</p>'
+      + '<p style="font-size:13px;margin:12px 0"><b>'+L.trs+' :</b> '+esc(document.getElementById('trs').innerText)+' &nbsp;|&nbsp; <b>'+L.panne+' :</b> '+esc(val('panne'))+' '+L.min+'</p>'
+      + '<p style="font-size:13px;margin:12px 0"><b>'+L.tauxPanne+' :</b> <span style="color:'+tpCol+';font-weight:bold">'+esc(tp.innerText)+'</span> &nbsp;|&nbsp; <b>'+L.objPanne+' :</b> '+esc(val('obj_panne'))+' %</p>'
+      + '<p style="font-size:14px;font-weight:bold;color:#0f766e;margin:16px 0 6px">'+L.top3+'</p>'
+      + '<table style="border-collapse:collapse;width:100%"><tr><th '+TH+'>#</th><th '+TH+'>'+L.machine+'</th><th '+TH+'>'+L.probleme+'</th><th '+TH+'>'+L.duree+'</th><th '+TH+'>'+L.com+'</th></tr>'+probs+'</table>'
+      + '<p style="font-size:14px;font-weight:bold;color:#0f766e;margin:16px 0 6px">'+L.actions+'</p>'
+      + '<table style="border-collapse:collapse;width:100%"><tr><th '+TH+'>'+L.action+'</th><th '+TH+'>'+L.resp+'</th><th '+TH+'>'+L.ech+'</th><th '+TH+'>'+L.statut+'</th></tr>'+acts+'</table>'
+      + '<p style="font-size:14px;font-weight:bold;color:#0f766e;margin:16px 0 6px">'+L.general+'</p>'
+      + '<div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;font-size:12px;min-height:40px">'+txt('general', lang)+'</div>'
+      + '<p style="font-size:12px;color:#64748b;margin-top:16px">'+L.redige+' : '+txt('redacteur')+'</p>'
+      + '</div>';
+  }
+
+  // Traduction faite par le navigateur, sur le PC : aucun texte n'est envoyé à un site externe
+  async function translateTexts(){
+    EN = {};
+    var ids = ['p1_pb','p1_com','p2_pb','p2_com','p3_pb','p3_com','a1_act','a2_act','a3_act','general']
+      .filter(function(id){ return val(id).trim(); });
+    if (!ids.length) return true;
+    if (!('Translator' in window)) return false;
+    try {
+      var tr = await Translator.create({ sourceLanguage: 'fr', targetLanguage: 'en' });
+      for (var i = 0; i < ids.length; i++) EN[ids[i]] = await tr.translate(val(ids[i]));
+      return true;
+    } catch (e) { EN = {}; return false; }
+  }
+
+  function makePdf(lang){
+    return html2pdf().set({
+      margin: 10,
+      filename: 'Reporting_IPN_DHL_' + (val('date') || 'jour') + '_' + lang.toUpperCase() + '.pdf',
+      image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, scrollX: 0, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(buildHtml(lang), 'string').save();
+  }
+
+  async function exportPdfs(){
+    var msg = document.getElementById('msg');
+    if (typeof html2pdf === 'undefined') {
+      msg.innerText = 'Bibliothèque PDF non chargée. Vérifie la connexion Internet et recharge la page.';
+      return;
+    }
+    msg.innerText = 'Traduction et génération des PDF en cours...';
+    try {
+      var ok = await translateTexts();
+      await makePdf('fr');
+      await makePdf('en');
+      msg.innerText = ok
+        ? 'Les 2 PDF (FR et EN) sont téléchargés. Relis la version anglaise, puis joins-les à ton mail.'
+        : 'Les 2 PDF sont téléchargés, mais ce navigateur ne sait pas traduire : dans le PDF anglais, les textes saisis sont restés en français.';
+    } catch (e) {
+      msg.innerText = 'Erreur pendant la génération du PDF : ' + (e && e.message ? e.message : e);
+    }
+  }
+</script>
+</body>
+</html>
